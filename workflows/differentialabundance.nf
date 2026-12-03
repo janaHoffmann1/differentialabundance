@@ -601,6 +601,14 @@ workflow DIFFERENTIALABUNDANCE {
         .combine(ch_validated_featuremeta, by:0) // meta, features
         .map { it.tail() } // remove the meta without contrast info that is used as key
                         // the remaining meta will contain the contrast info, if any
+        // GSEA runs once per gene set file; the gene set name in the meta keeps the runs apart
+        .flatMap { row ->
+            def meta = row[0]
+            if (meta.params.functional_method != 'gsea') {
+                return [row]
+            }
+            [row[2]].flatten().collect { gene_set -> [meta + [gene_set: gene_set.baseName], row[1], gene_set] + row[3..-1] }
+        }
 
     // Use a multiMap to generate synched channels for functional enrichment analysis
     ch_functional_input = prepareModuleInput(ch_functional_input, 'functional')

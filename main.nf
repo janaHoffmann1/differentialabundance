@@ -365,9 +365,7 @@ output {
                 // common outputs
                 session_info               : "other/${method}"
             ][name] ?: name
-            def gene_set_name = (method == 'gsea' && meta.params.gene_sets_files) \
-                ? meta.params.gene_sets_files.tokenize('/')[-1].replaceFirst(/\.[^.]+$/, '') \
-                : null
+            def gene_set_name = (method == 'gsea') ? meta.gene_set : null
             def target = (method == 'gsea') ? "${folder}/${meta.paramset_name}/${meta.id}/${gene_set_name}" \
                 : (method == 'gprofiler2') ? "${folder}/${meta.paramset_name}/${meta.id}/" \
                 : "${folder}/${meta.paramset_name}/"
